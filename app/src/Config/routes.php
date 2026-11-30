@@ -10,17 +10,10 @@ use App\Library\Framework\Routing\Router;
 
 $router = new Router();
 $frontend = new FrontendController();
-$router->add('GET', '/', [$frontend, 'index']);
-$router->add('GET', '/index.php', [$frontend, 'index']);
-$router->add('GET', '/auth', [$frontend, 'index']);
-$router->add('GET', '/login', [$frontend, 'index']);
-$router->add('GET', '/register', [$frontend, 'index']);
-
 $router->add('GET', '/api/auth', [$frontend, 'auth']);
 $router->add('POST', '/api/register', [$frontend, 'register']);
 $router->add('POST', '/api/login', [$frontend, 'login']);
 $router->add('POST', '/api/logout', [$frontend, 'logout']);
-$router->add('POST', '/api/note-created', [$frontend, 'noteCreated']);
 
 $boards = new BoardController();
 $router->add('GET', '/api/boards', [$boards, 'boardsAction']);
@@ -33,10 +26,10 @@ $router->add('POST', '/api/edit-board-column', [$boards, 'editBoardColumnAction'
 $router->add('POST', '/api/delete-board-column', [$boards, 'deleteBoardColumnAction']);
 $router->add('POST', '/api/new-ordinal-positions', [$boards, 'newOrdinalPositionsAction']);
 
-$router->add('GET', '/health', [new HealthController(), 'index']);
-$router->add('GET', '/health.php', [new HealthController(), 'index']);
-$router->add('GET', '/demo/error.php', [new DemoController(), 'error']);
-$router->add('GET', '/demo/slow.php', [new DemoController(), 'slow']);
-$router->add('GET', '/demo/cpu.php', [new DemoController(), 'cpu']);
+$router->add('GET', '/api/health', [new HealthController(), 'index']);
+$demo = new DemoController();
+$router->add('GET', '/api/demo/error', [$demo, 'error']);
+$router->add('GET', '/api/demo/slow', [$demo, 'slow']);
+$router->add('GET', '/api/demo/cpu', [$demo, 'cpu']);
 
 return $router;

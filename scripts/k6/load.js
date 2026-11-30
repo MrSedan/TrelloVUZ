@@ -19,6 +19,6 @@ export const options = {
 };
 
 export default function () {
-  const res = http.get(`${BASE}/demo/cpu.php?ms=300`, { tags: { name: 'cpu.php' } });
+  const res = http.get(`${BASE}/api/demo/cpu?ms=300`, { tags: { name: 'cpu' } });
   check(res, { 'status 200': (r) => r.status === 200 });
 }

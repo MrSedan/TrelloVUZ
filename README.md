@@ -12,7 +12,6 @@
 | `docker/php/` | Dockerfile, `php.ini`, `www.conf` |
 | `docker/postgres/` | Dockerfile и `postgresql.conf` |
 | `app/public/index.php` | точка входа: маршрутизация, отправка ответа и логирование |
-| `app/public/health.php` | совместимый адрес проверки php + БД (200/503) |
 | `app/src/init.php` | общая инициализация и обработка ошибок HTTP и CLI |
 | `app/src/Config/routes.php` | маршруты HTTP: метод, путь и метод контроллера |
 | `frontend/` | React-приложение, сборка в `app/public/dist/` |
@@ -155,16 +154,15 @@ docker compose up -d --force-recreate cron
 Маршруты регистрируются явно в `app/src/Config/routes.php`, например:
 
 ```php
-$router->add('GET', '/', [$frontend, 'index']);
+$router->add('GET', '/api/health', [new HealthController(), 'index']);
 ```
 
 Маршрутизатор сопоставляет точный путь без query string и HTTP-метод.
 Неизвестный путь возвращает 404, неподдерживаемый метод — 405 с заголовком Allow.
-HEAD использует GET без тела ответа. По адресам `/`, `/index.php`, `/auth`,
-`/login` и `/register` браузер получает React-приложение. Формы отправляют
-POST-запросы на `/api/login`, `/api/register` и `/api/logout`. nginx передаёт
-запросы `/api/` в `index.php` через FastCGI и отдаёт статические файлы из `/dist/`.
-Проверки доступности работают по адресам `/health` и `/health.php`.
+HEAD использует GET без тела ответа. Nginx отдаёт статические файлы из `/dist/`
+и загружает `/dist/index.html` для URL страниц. Маршруты страниц определяет React.
+Nginx передаёт запросы `/api/` в PHP через FastCGI. Например, форма входа отправляет
+`POST /api/login`. Проверка PHP и базы данных работает по адресу `/api/health`.
 
 `App\Library\Api\Request` наследует `RequestAbstract` и получает метод и URI из
 `$_SERVER`. Маршрутизатор принимает объект запроса. Общий `app/src/init.php`

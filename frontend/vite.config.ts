@@ -12,8 +12,7 @@ export default defineConfig(({ command }) => ({
     port: 5173,
   },
   build: {
-    // Сборка в отдельный каталог: рядом лежат index.php и health.php,
-    // которые мы не должны затирать.
+    // Сборка в отдельный каталог, чтобы не затереть PHP-скрипты.
     outDir: '../app/public/dist',
     emptyOutDir: true,
   },

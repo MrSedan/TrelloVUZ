@@ -31,21 +31,6 @@ final class Metrics
     return self::$registry ??= new CollectorRegistry(new APCng(decimalPrecision: 6), false);
   }
 
-  /**
-   * Бизнес-метрика: сколько записей создали пользователи.
-   * Технические метрики (RPS, ошибки, latency) говорят, жив ли сервис; бизнес-метрики —
-   * делает ли он то, ради чего существует. «Ошибок нет, но записи перестали создаваться» —
-   * поломка, которую видно только так.
-   */
-  public static function noteCreated(): void
-  {
-    self::safely(static function (): void {
-      self::registry()
-        ->getOrRegisterCounter('app', 'notes_created_total', 'Количество созданных записей')
-        ->inc();
-    });
-  }
-
   public static function userRegistered(): void
   {
     self::safely(static function (): void {

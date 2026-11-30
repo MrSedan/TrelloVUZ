@@ -4,7 +4,7 @@
 пользователи видят ошибку. Это алерт на *симптом* — причина может быть любой.
 
 **Как проверить.**
-- `curl -i http://127.0.0.1:8080/health.php` — код и тело. `503` и
+- `curl -i http://127.0.0.1:8080/api/health` — код и тело. `503` и
   `"database":"fail"` — проблема с БД; `502` — nginx не достучался до php-fpm.
 - `curl -i http://127.0.0.1:8080/nginx-health` — жив ли сам nginx.
 - В Prometheus: `probe_http_status_code`, `probe_failed_due_to_regex`

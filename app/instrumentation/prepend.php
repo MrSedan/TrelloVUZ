@@ -47,11 +47,14 @@ register_shutdown_function(static function () use ($appRequestStart): void {
   // временной ряд в Prometheus, со своей памятью и диском. Метка с неограниченным
   // числом значений (полный URL, query string, id записи, user id, текст ошибки)
   // за день превращает 10 рядов в миллион и кладёт Prometheus.
-  // Поэтому route — это путь PHP-скрипта, а не REQUEST_URI: /index.php, /demo/slow.php.
-  // Запросы вида /notes/123?page=2 через try_files приходят в /index.php — и их
-  // число значений ограничено числом файлов в public/, а не фантазией клиентов
+  // Для проверок доступности и демо используем только известные маршруты.
+  // Для остальных запросов используем путь PHP-скрипта, например /index.php.
   $script = (string) ($_SERVER['SCRIPT_NAME'] ?? '');
-  $route = preg_match('#^/[A-Za-z0-9_\-/]+\.php$#', $script) === 1 ? $script : 'other';
+  $path = explode('?', (string) ($_SERVER['REQUEST_URI'] ?? ''), 2)[0];
+  $route = match ($path) {
+    '/api/health', '/api/demo/error', '/api/demo/slow', '/api/demo/cpu' => $path,
+    default => preg_match('#^/[A-Za-z0-9_\-/]+\.php$#', $script) === 1 ? $script : 'other',
+  };
 
   // Метод тоже приходит от клиента: `curl -X FOOBAR1`, `-X FOOBAR2`... — и вот новые ряды.
   // Всё нестандартное складываем в OTHER
@@ -83,7 +86,7 @@ register_shutdown_function(static function () use ($appRequestStart): void {
     // Гистограмма без status: каждое сочетание меток — это сразу 17 рядов
     // (14 бакетов + «+Inf» + _sum + _count),
     // поэтому в гистограмму кладём только то, по чему действительно будем резать latency.
-    // Бакеты покрывают диапазон от «быстрой страницы» (5 мс) до лимита demo/slow.php (10 с) —
+    // Бакеты покрывают диапазон от быстрого ответа (5 мс) до лимита /api/demo/slow (10 с) —
     // перцентиль внутри бакета оценивается линейно, так что границы должны быть
     // гуще там, где проходит порог SLO
     $registry

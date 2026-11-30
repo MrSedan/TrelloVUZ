@@ -41,7 +41,7 @@
       "type": "stat",
       "id": 2,
       "title": "Black-box пробы",
-      "description": "probe_success от blackbox-exporter: реальные HTTP-запросы к nginx изнутри docker-сети. health.php проверяет и БД (ждём 200 и \"status\":\"ok\"), nginx-health — только сам nginx.",
+      "description": "probe_success от blackbox-exporter: реальные HTTP-запросы к nginx изнутри docker-сети. /api/health проверяет и БД (ждём 200 и \"status\":\"ok\"), nginx-health — только сам nginx.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -358,7 +358,7 @@
       "type": "timeseries",
       "id": 6,
       "title": "Rate: запросов в секунду по route",
-      "description": "sum by (route) (rate(http_requests_total[$__rate_interval])). route — путь PHP-скрипта, а не URL: иначе взорвётся кардинальность.",
+      "description": "sum by (route) (rate(http_requests_total[$__rate_interval])). route — путь PHP-скрипта или известный маршрут проверки или демо.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -1059,7 +1059,7 @@
       "type": "timeseries",
       "id": 17,
       "title": "Среднее время запроса, топ-5 (pg_stat_statements)",
-      "description": "Сумма времени / число вызовов за окно для каждого типа запроса — отсюда начинают поиск «что тормозит в БД». Метрики приходят с queryid, а текст запроса — отдельной метрикой pg_stat_statements_query_id; «* on (queryid) group_left (query)» приклеивает текст к значению. Попробуйте /demo/slow.php?seconds=2.",
+      "description": "Сумма времени / число вызовов за окно для каждого типа запроса — отсюда начинают поиск «что тормозит в БД». Метрики приходят с queryid, а текст запроса — отдельной метрикой pg_stat_statements_query_id; «* on (queryid) group_left (query)» приклеивает текст к значению. Попробуйте /api/demo/slow?seconds=2.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -1131,130 +1131,6 @@
     },
     {
       "type": "stat",
-      "id": 19,
-      "title": "Записей создано за период",
-      "description": "sum(increase(app_notes_created_total[$__range])) — за выбранный в Grafana интервал. increase() экстраполирует значение на края окна, поэтому без округления получались бы дробные «23.4 записи». Обнуление счётчика при рестарте php increase() переживает корректно.",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "gridPos": {
-        "x": 0,
-        "y": 56,
-        "w": 6,
-        "h": 7
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "none",
-          "color": {
-            "mode": "thresholds"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "blue",
-                "value": null
-              }
-            ]
-          },
-          "mappings": [],
-          "decimals": 0
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "colorMode": "background",
-        "graphMode": "none",
-        "textMode": "value",
-        "justifyMode": "auto",
-        "orientation": "auto"
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "refId": "A",
-          "expr": "sum(increase(app_notes_created_total[$__range])) or vector(0)",
-          "legendFormat": "записей",
-          "range": false,
-          "instant": true
-        }
-      ]
-    },
-    {
-      "type": "timeseries",
-      "id": 20,
-      "title": "Записей в минуту",
-      "description": "Бизнес-метрика отвечает на вопрос «сервис делает то, ради чего существует?». Технически всё может быть зелёным, а записи — перестать создаваться.",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "gridPos": {
-        "x": 6,
-        "y": 56,
-        "w": 18,
-        "h": 7
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "custom": {
-            "drawStyle": "line",
-            "lineWidth": 2,
-            "fillOpacity": 10,
-            "showPoints": "never",
-            "spanNulls": true,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            }
-          },
-          "color": {
-            "mode": "palette-classic"
-          },
-          "min": 0
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "refId": "A",
-          "expr": "sum(rate(app_notes_created_total[$__rate_interval])) * 60",
-          "legendFormat": "записей/мин",
-          "range": true,
-          "instant": false
-        }
-      ]
-    },
-    {
-      "type": "stat",
       "id": 22,
       "title": "Регистраций за период",
       "description": "sum(increase(app_users_registered_total[$__range])) — новые пользователи за выбранный интервал.",
@@ -1264,7 +1140,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 63,
+        "y": 56,
         "w": 4,
         "h": 7
       },
@@ -1327,7 +1203,7 @@
       },
       "gridPos": {
         "x": 4,
-        "y": 63,
+        "y": 56,
         "w": 4,
         "h": 7
       },
@@ -1390,7 +1266,7 @@
       },
       "gridPos": {
         "x": 8,
-        "y": 63,
+        "y": 56,
         "w": 4,
         "h": 7
       },
@@ -1453,7 +1329,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 63,
+        "y": 56,
         "w": 12,
         "h": 7
       },

@@ -10,6 +10,6 @@ export const options = {
 };
 
 export default function () {
-  const res = http.get(`${BASE}/demo/slow.php?seconds=1.5`, { tags: { name: 'slow.php' } });
+  const res = http.get(`${BASE}/api/demo/slow?seconds=1.5`, { tags: { name: 'slow' } });
   check(res, { 'status 200': (r) => r.status === 200 });
 }

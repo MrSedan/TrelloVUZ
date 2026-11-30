@@ -43,9 +43,9 @@ scrape_configs:
       - targets: ["postgres-exporter:9187"]
 
   # Метрики самого приложения (white-box): RED по маршрутам и бизнес-метрика.
-  # Ходим через внутренний server nginx :8081 — снаружи /metrics.php закрыт
+  # Ходим через внутренний server nginx :8081 — снаружи /api/metrics закрыт
   - job_name: app
-    metrics_path: /metrics.php
+    metrics_path: /api/metrics
     static_configs:
       - targets: ["nginx:8081"]
 
@@ -73,7 +73,7 @@ scrape_configs:
     params:
       module: [http_health]
     static_configs:
-      - targets: ["http://nginx/health.php"]
+      - targets: ["http://nginx/api/health"]
     relabel_configs: &blackbox_relabel
       - source_labels: [__address__]
         target_label: __param_target

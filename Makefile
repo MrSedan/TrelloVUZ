@@ -167,7 +167,7 @@ demo-db-down:
 	$(COMPOSE) stop postgres
 	@echo ""
 	@echo "PostgreSQL остановлен. Что смотреть:"
-	@echo "  curl -i http://127.0.0.1:$(or $(NGINX_PORT),8080)/health.php   — 503, database: fail"
+	@echo "  curl -i http://127.0.0.1:$(or $(NGINX_PORT),8080)/api/health   — 503, database: fail"
 	@echo "  $(PROMETHEUS_URL)/alerts — PostgresDown: pending → firing (for: 30s); HealthCheckFailing тоже (for: 1m)"
 	@echo "  $(MAILPIT_URL) — через ~1 мин письмо [FIRING] PostgresDown;"
 	@echo "    письма HealthCheckFailing НЕ будет: его подавляет inhibit_rules в Alertmanager"

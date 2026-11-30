@@ -30,13 +30,13 @@ export const options = {
 };
 
 export function background() {
-  http.get(`${BASE}/`, { tags: { name: 'index' } });
+  http.get(`${BASE}/api/health`, { tags: { name: 'health' } });
 }
 
 export function burst() {
-  http.get(`${BASE}/demo/error.php`, { tags: { name: 'error.php burst' } });
+  http.get(`${BASE}/api/demo/error`, { tags: { name: 'error burst' } });
 }
 
 export function sustained() {
-  http.get(`${BASE}/demo/error.php?rate=0.3`, { tags: { name: 'error.php 30%' } });
+  http.get(`${BASE}/api/demo/error?rate=0.3`, { tags: { name: 'error 30%' } });
 }
