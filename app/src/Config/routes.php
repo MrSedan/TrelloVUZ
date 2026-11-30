@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Library\Api\BoardController;
 use App\Library\Api\DemoController;
 use App\Library\Api\FrontendController;
 use App\Library\Api\HealthController;
@@ -18,6 +19,18 @@ $router->add('POST', '/note-created', [$frontend, 'noteCreated']);
 $router->add('POST', '/register', [$frontend, 'register']);
 $router->add('POST', '/login', [$frontend, 'login']);
 $router->add('POST', '/logout', [$frontend, 'logout']);
+
+$boards = new BoardController();
+$router->add('GET', '/api/boards', [$boards, 'boardsAction']);
+$router->add('POST', '/api/create-board', [$boards, 'createBoardAction']);
+$router->add('POST', '/api/edit-board', [$boards, 'editBoardAction']);
+$router->add('POST', '/api/delete-board', [$boards, 'deleteBoardAction']);
+$router->add('GET', '/api/board-columns', [$boards, 'boardColumnsAction']);
+$router->add('POST', '/api/create-board-column', [$boards, 'createBoardColumnAction']);
+$router->add('POST', '/api/edit-board-column', [$boards, 'editBoardColumnAction']);
+$router->add('POST', '/api/delete-board-column', [$boards, 'deleteBoardColumnAction']);
+$router->add('POST', '/api/new-ordinal-positions', [$boards, 'newOrdinalPositionsAction']);
+
 $router->add('GET', '/health', [new HealthController(), 'index']);
 $router->add('GET', '/health.php', [new HealthController(), 'index']);
 $router->add('GET', '/demo/error.php', [new DemoController(), 'error']);

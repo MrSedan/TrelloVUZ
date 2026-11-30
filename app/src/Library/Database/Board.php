@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Library\Database;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 final class Board extends Model
 {
@@ -16,5 +17,10 @@ final class Board extends Model
 
   const UPDATED_AT = 'updated_datetime';
 
-  protected $fillable = ['title', 'owner_user_id', 'is_public'];
+  protected $fillable = ['title', 'owner_user_id'];
+
+  public function columns(): HasMany
+  {
+    return $this->hasMany(BoardColumn::class, 'board_id');
+  }
 }

@@ -37,10 +37,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         ['email' => 'demo@example.com'],
         ['password_hash' => 'demo', 'name' => 'Demo User'],
       );
-      $board = Board::firstOrCreate(
-        ['owner_user_id' => $owner->user_id, 'title' => 'Моя доска'],
-        ['is_public' => true],
-      );
+      $board = Board::firstOrCreate(['owner_user_id' => $owner->user_id, 'title' => 'Моя доска']);
 
       // ordinal_position — smallint NOT NULL: ставим следующую позицию
       $nextPosition = (int) BoardColumn::where('board_id', $board->board_id)->max('ordinal_position') + 1;

@@ -14,11 +14,12 @@ const REDACTED_BODY_PATHS = ['/register', '/login', '/auth'];
 $logger = Super::log();
 $request = Request::fromGlobals();
 
-$devAuthRoute = (getenv('APP_ENV') ?: 'dev') === 'dev'
-  && in_array($request->path(), ['/auth', '/login', '/register', '/logout'], true);
+$apiRoute = str_starts_with($request->path(), '/api/');
+$devCorsRoute = (getenv('APP_ENV') ?: 'dev') === 'dev'
+  && ($apiRoute || in_array($request->path(), ['/auth', '/login', '/register', '/logout'], true));
 $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
 $corsHeaders = [];
-if ($devAuthRoute && in_array($origin, ['http://localhost:5173', 'http://127.0.0.1:5173'], true)) {
+if ($devCorsRoute && in_array($origin, ['http://localhost:5173', 'http://127.0.0.1:5173'], true)) {
   $corsHeaders = [
     'Access-Control-Allow-Origin' => $origin,
     'Access-Control-Allow-Credentials' => 'true',
@@ -49,10 +50,10 @@ $logger->info('request', [
   'method' => $_SERVER['REQUEST_METHOD'] ?? '',
   'uri' => $_SERVER['REQUEST_URI'] ?? '',
   'status' => $response->status,
-  'body' => in_array($request->path(), REDACTED_BODY_PATHS, true) ? '[redacted]' : $response->body,
+  'body' => $apiRoute || in_array($request->path(), REDACTED_BODY_PATHS, true) ? '[redacted]' : $response->body,
 ]);
 
-if ($devAuthRoute) {
+if ($devCorsRoute) {
   $vary = isset($response->headers['Vary']) ? $response->headers['Vary'] . ', Origin' : 'Origin';
   $headers = ['Vary' => $vary] + $corsHeaders + $response->headers;
   $response = new Response($response->body, $response->status, $headers);

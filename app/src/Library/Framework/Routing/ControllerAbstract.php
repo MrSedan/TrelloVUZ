@@ -21,7 +21,7 @@ abstract class ControllerAbstract
   }
 
   /** Тело запроса: JSON, если пришёл JSON-объект, иначе $_POST. */
-  private function input(): array
+  protected function input(): array
   {
     $json = json_decode((string) file_get_contents('php://input'), true);
 
