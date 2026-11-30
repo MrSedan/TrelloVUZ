@@ -28,15 +28,9 @@ final class FrontendController extends ControllerAbstract
 
   public function auth(): Response
   {
-    if (($_SERVER['HTTP_ACCEPT'] ?? '') === 'application/json') {
-      $user = Auth::user();
-      $response = ($user === null ? new ErrorResponse('User not found', 401) : new UserResponse($user))
-        ->toResponse();
-    } else {
-      $response = $this->index();
-    }
+    $user = Auth::user();
 
-    return new Response($response->body, $response->status, $response->headers + ['Vary' => 'Accept']);
+    return ($user === null ? new ErrorResponse('User not found', 401) : new UserResponse($user))->toResponse();
   }
 
   public function noteCreated(): Response

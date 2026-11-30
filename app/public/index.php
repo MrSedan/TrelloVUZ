@@ -8,15 +8,11 @@ use App\Library\Api\Request;
 use App\Library\Framework\Routing\Response;
 use App\Library\Super;
 
-// Тела ответов этих маршрутов содержат email и имя пользователя — в лог их не пишем.
-const REDACTED_BODY_PATHS = ['/register', '/login', '/auth'];
-
 $logger = Super::log();
 $request = Request::fromGlobals();
 
 $apiRoute = str_starts_with($request->path(), '/api/');
-$devCorsRoute = (getenv('APP_ENV') ?: 'dev') === 'dev'
-  && ($apiRoute || in_array($request->path(), ['/auth', '/login', '/register', '/logout'], true));
+$devCorsRoute = $apiRoute && (getenv('APP_ENV') ?: 'dev') === 'dev';
 $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
 $corsHeaders = [];
 if ($devCorsRoute && in_array($origin, ['http://localhost:5173', 'http://127.0.0.1:5173'], true)) {
@@ -45,12 +41,12 @@ try {
   $response = new Response('Internal Server Error', 500, ['Content-Type' => 'text/plain; charset=utf-8']);
 }
 
-// Логируем каждый входящий запрос: метод, URI, статус и тело ответа
+// Ответы API могут содержать данные пользователей — в лог их не пишем.
 $logger->info('request', [
   'method' => $_SERVER['REQUEST_METHOD'] ?? '',
   'uri' => $_SERVER['REQUEST_URI'] ?? '',
   'status' => $response->status,
-  'body' => $apiRoute || in_array($request->path(), REDACTED_BODY_PATHS, true) ? '[redacted]' : $response->body,
+  'body' => $apiRoute ? '[redacted]' : $response->body,
 ]);
 
 if ($devCorsRoute) {

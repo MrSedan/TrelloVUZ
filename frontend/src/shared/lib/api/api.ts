@@ -2,7 +2,9 @@ import { ApiError } from './ApiError'
 import type { ApiFailure, ApiSuccess } from './types'
 
 const defaultApiUrl = import.meta.env.DEV ? `http://${window.location.hostname}:8080` : ''
-const apiUrl: string = import.meta.env.VITE_API_URL ?? defaultApiUrl
+const apiUrl = new URL(import.meta.env.VITE_API_URL ?? defaultApiUrl, window.location.origin)
+const apiPath = apiUrl.pathname.replace(/\/+$/, '')
+const apiBase = apiUrl.origin + (apiPath.endsWith('/api') ? apiPath : `${apiPath}/api`)
 
 type RequestOptions = {
   method?: 'GET' | 'POST'
@@ -15,7 +17,7 @@ export async function request<T>(
   options: RequestOptions = {},
 ): Promise<ApiSuccess<T>> {
   const headers = { Accept: 'application/json' }
-  const response = await fetch(apiUrl.replace(/\/$/, '') + path, {
+  const response = await fetch(apiBase + path, {
     method: options.method ?? 'GET',
     headers:
       options.body === undefined ? headers : { ...headers, 'Content-Type': 'application/json' },

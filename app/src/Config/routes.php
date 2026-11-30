@@ -12,13 +12,15 @@ $router = new Router();
 $frontend = new FrontendController();
 $router->add('GET', '/', [$frontend, 'index']);
 $router->add('GET', '/index.php', [$frontend, 'index']);
+$router->add('GET', '/auth', [$frontend, 'index']);
 $router->add('GET', '/login', [$frontend, 'index']);
 $router->add('GET', '/register', [$frontend, 'index']);
-$router->add('GET', '/auth', [$frontend, 'auth']);
-$router->add('POST', '/note-created', [$frontend, 'noteCreated']);
-$router->add('POST', '/register', [$frontend, 'register']);
-$router->add('POST', '/login', [$frontend, 'login']);
-$router->add('POST', '/logout', [$frontend, 'logout']);
+
+$router->add('GET', '/api/auth', [$frontend, 'auth']);
+$router->add('POST', '/api/register', [$frontend, 'register']);
+$router->add('POST', '/api/login', [$frontend, 'login']);
+$router->add('POST', '/api/logout', [$frontend, 'logout']);
+$router->add('POST', '/api/note-created', [$frontend, 'noteCreated']);
 
 $boards = new BoardController();
 $router->add('GET', '/api/boards', [$boards, 'boardsAction']);

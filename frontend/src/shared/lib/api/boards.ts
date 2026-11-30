@@ -21,12 +21,12 @@ export type BoardColumnFields = Pick<BoardColumn, 'title' | 'ordinal_position'> 
   Partial<Pick<BoardColumn, 'color'>>
 
 export async function boardsAction(): Promise<Board[]> {
-  const { boards } = await request<{ boards: Board[] }>('/api/boards')
+  const { boards } = await request<{ boards: Board[] }>('/boards')
   return boards
 }
 
 export async function createBoardAction(fields: BoardFields): Promise<[Board]> {
-  const { boards } = await request<{ boards: [Board] }>('/api/create-board', {
+  const { boards } = await request<{ boards: [Board] }>('/create-board', {
     method: 'POST',
     body: fields,
   })
@@ -37,7 +37,7 @@ export async function editBoardAction(
   boardId: number,
   fields: Partial<BoardFields>,
 ): Promise<[Board]> {
-  const { boards } = await request<{ boards: [Board] }>('/api/edit-board', {
+  const { boards } = await request<{ boards: [Board] }>('/edit-board', {
     method: 'POST',
     body: { ...fields, board_id: boardId },
   })
@@ -45,14 +45,14 @@ export async function editBoardAction(
 }
 
 export async function deleteBoardAction(boardId: number): Promise<[]> {
-  await request('/api/delete-board', { method: 'POST', body: { board_id: boardId } })
+  await request('/delete-board', { method: 'POST', body: { board_id: boardId } })
   return []
 }
 
 export async function boardColumnsAction(boardId: number): Promise<BoardColumn[]> {
   const query = new URLSearchParams({ board_id: String(boardId) })
   const { board_columns } = await request<{ board_columns: BoardColumn[] }>(
-    `/api/board-columns?${query}`,
+    `/board-columns?${query}`,
   )
   return board_columns
 }
@@ -62,7 +62,7 @@ export async function createBoardColumnAction(
   fields: BoardColumnFields,
 ): Promise<[BoardColumn]> {
   const { board_columns } = await request<{ board_columns: [BoardColumn] }>(
-    '/api/create-board-column',
+    '/create-board-column',
     {
       method: 'POST',
       body: { ...fields, board_id: boardId },
@@ -76,18 +76,15 @@ export async function editBoardColumnAction(
   columnId: number,
   fields: Partial<BoardColumnFields>,
 ): Promise<[BoardColumn]> {
-  const { board_columns } = await request<{ board_columns: [BoardColumn] }>(
-    '/api/edit-board-column',
-    {
-      method: 'POST',
-      body: { ...fields, board_id: boardId, column_id: columnId },
-    },
-  )
+  const { board_columns } = await request<{ board_columns: [BoardColumn] }>('/edit-board-column', {
+    method: 'POST',
+    body: { ...fields, board_id: boardId, column_id: columnId },
+  })
   return board_columns
 }
 
 export async function deleteBoardColumnAction(boardId: number, columnId: number): Promise<[]> {
-  await request('/api/delete-board-column', {
+  await request('/delete-board-column', {
     method: 'POST',
     body: { board_id: boardId, column_id: columnId },
   })
@@ -98,7 +95,7 @@ export async function newOrdinalPositionsAction(
   boardId: number,
   ordinalPositions: Record<number, number>,
 ): Promise<[]> {
-  await request('/api/new-ordinal-positions', {
+  await request('/new-ordinal-positions', {
     method: 'POST',
     body: { board_id: boardId, ordinal_positions: ordinalPositions },
   })

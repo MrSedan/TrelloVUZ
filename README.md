@@ -59,7 +59,7 @@ npm --prefix frontend run build
 Для разработки запустите `npm --prefix frontend run dev` и откройте
 <http://localhost:5173>. React обращается к PHP на порту 8080 того же хоста.
 Другой адрес API можно задать через `VITE_API_URL` в `frontend/.env.local`.
-Адрес может включать префикс пути, например `http://localhost:8080/api`.
+Клиент добавляет `/api` к адресу, если префикс ещё не указан.
 
 ## Конфигурация
 
@@ -87,7 +87,7 @@ make decrypt TEXT="<шифротекст>"
 ## Сессии
 
 После обновления выполните `make migrate`: обработчик использует таблицу `sessions`.
-React проверяет сессию запросом `GET /auth` с заголовком `Accept: application/json`.
+React проверяет сессию запросом `GET /api/auth`.
 В контроллерах после запуска доступны обычные `$_SESSION`, `session_regenerate_id(true)`
 и `session_destroy()`. Проверка доступности сессию не запускает.
 
@@ -162,8 +162,9 @@ $router->add('GET', '/', [$frontend, 'index']);
 Неизвестный путь возвращает 404, неподдерживаемый метод — 405 с заголовком Allow.
 HEAD использует GET без тела ответа. По адресам `/`, `/index.php`, `/auth`,
 `/login` и `/register` браузер получает React-приложение. Формы отправляют
-POST-запросы на `/login`, `/register` и `/logout`. nginx отдаёт статические файлы
-из `/dist/`. Проверки доступности работают по адресам `/health` и `/health.php`.
+POST-запросы на `/api/login`, `/api/register` и `/api/logout`. nginx передаёт
+запросы `/api/` в `index.php` через FastCGI и отдаёт статические файлы из `/dist/`.
+Проверки доступности работают по адресам `/health` и `/health.php`.
 
 `App\Library\Api\Request` наследует `RequestAbstract` и получает метод и URI из
 `$_SERVER`. Маршрутизатор принимает объект запроса. Общий `app/src/init.php`
