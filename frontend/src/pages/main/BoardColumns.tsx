@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import type { CSSProperties } from 'react'
 import {
   boardColumnsAction,
   createBoardColumnAction,
@@ -169,22 +170,23 @@ export function BoardColumns({ boardId }: { boardId: number }) {
           aria-label="Колонки доски"
           aria-busy={isReordering}
           tabIndex={0}
-          className="flex gap-3 overflow-x-auto pb-2 focus-visible:outline-2 focus-visible:outline-indigo-500"
+          className="flex items-start gap-3 overflow-x-auto px-0.5 pb-2 pt-0.5 focus-visible:outline-2 focus-visible:outline-indigo-500"
         >
           {columns.map((column, index) => (
             <li
               key={column.column_id}
-              style={{
-                borderTopColor:
-                  column.color && hexColor.test(column.color) ? `#${column.color}` : undefined,
-              }}
-              className="flex w-56 max-w-full shrink-0 flex-col gap-4 rounded-lg border border-slate-200 border-t-4 border-t-indigo-300 bg-white p-3 shadow-sm"
+              style={
+                {
+                  '--column-color':
+                    column.color && hexColor.test(column.color)
+                      ? `#${column.color}`
+                      : 'var(--color-slate-300)',
+                } as CSSProperties
+              }
+              className="min-h-28 w-72 max-w-full shrink-0 rounded-xl bg-(--column-color)/25 p-3"
             >
-              <h4 className="font-medium text-slate-900 [overflow-wrap:anywhere]">
-                {column.title}
-              </h4>
-              <div className="mt-auto flex flex-wrap items-center justify-between gap-1">
-                <div className="flex gap-1">
+              <div className="flex items-start gap-2">
+                <div className="flex shrink-0 gap-1">
                   <button
                     type="button"
                     className={arrowClasses}
@@ -208,7 +210,10 @@ export function BoardColumns({ boardId }: { boardId: number }) {
                     →
                   </button>
                 </div>
-                <div className="flex gap-1">
+                <h4 className="min-w-0 flex-1 wrap-anywhere text-center font-medium text-slate-900">
+                  {column.title}
+                </h4>
+                <div className="flex shrink-0 gap-1">
                   <BoardActionButton
                     action="edit"
                     label={`Изменить колонку «${column.title}»`}

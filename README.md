@@ -49,13 +49,13 @@ make build     # собрать образы
 make up        # поднять контейнеры
 make composer  # установить PHP-зависимости (composer install)
 make migrate   # применить миграции
-npm --prefix frontend ci
-npm --prefix frontend run build
+bun install --cwd frontend --frozen-lockfile
+bun run --cwd frontend build
 ```
 
 Сайт: <http://localhost:8080>
 
-Для разработки запустите `npm --prefix frontend run dev` и откройте
+Для разработки запустите `bun run --cwd frontend dev` и откройте
 <http://localhost:5173>. React обращается к PHP на порту 8080 того же хоста.
 Другой адрес API можно задать через `VITE_API_URL` в `frontend/.env.local`.
 Клиент добавляет `/api` к адресу, если префикс ещё не указан.
