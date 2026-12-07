@@ -21,6 +21,8 @@ use Illuminate\Database\QueryException;
 
 final class BoardController extends ControllerAbstract
 {
+  private const MAX_CARD_SORT_INDEX = 32767;
+
   public function boardsAction(): Response
   {
     $user = Auth::user();
@@ -93,6 +95,40 @@ final class BoardController extends ControllerAbstract
     return $this->withColumn($this->input(), static function (BoardColumn $column): ResponseModel {
       Card::where('board_id', $column->board_id)->where('column_id', $column->column_id)->delete();
       $column->delete();
+
+      return new SuccessResponse();
+    });
+  }
+
+  public function cardsAction(): Response
+  {
+    return $this->withBoard($_GET, static function (Board $board): ResponseModel {
+      $cards = Card::where('board_id', $board->board_id)->orderBy('sort_index')->orderBy('card_id')->get();
+
+      return new SuccessResponse(['cards' => $cards->toArray()]);
+    }, write: false);
+  }
+
+  public function createCardAction(): Response
+  {
+    $input = $this->input();
+
+    return $this->withColumn($input, function (BoardColumn $column) use ($input): ResponseModel {
+      return $this->saveCard(new Card(['board_id' => $column->board_id, 'column_id' => $column->column_id]), $input);
+    });
+  }
+
+  public function editCardAction(): Response
+  {
+    $input = $this->input();
+
+    return $this->withCard($input, fn (Card $card) => $this->saveCard($card, $input));
+  }
+
+  public function deleteCardAction(): Response
+  {
+    return $this->withCard($this->input(), static function (Card $card): ResponseModel {
+      $card->delete();
 
       return new SuccessResponse();
     });
@@ -173,6 +209,20 @@ final class BoardController extends ControllerAbstract
     });
   }
 
+  private function withCard(array $input, callable $action): Response
+  {
+    return $this->withColumn($input, function (BoardColumn $column) use ($input, $action): ResponseModel {
+      $cardId = $this->integer($input['card_id'] ?? null);
+      if ($cardId === null) {
+        return $this->invalid('card_id', 'invalid_integer');
+      }
+
+      $card = Card::where('board_id', $column->board_id)->where('column_id', $column->column_id)->find($cardId);
+
+      return $card === null ? new ErrorResponse('Card not found', 404) : $action($card);
+    });
+  }
+
   private function saveBoard(Board $board, array $input): ResponseModel
   {
     $create = !$board->exists;
@@ -216,6 +266,25 @@ final class BoardController extends ControllerAbstract
     $column->fill($fields)->save();
 
     return new SuccessResponse(['board_columns' => [$column->toArray()]], $create ? 201 : 200);
+  }
+
+  private function saveCard(Card $card, array $input): ResponseModel
+  {
+    if (($error = $this->titleError($input, true)) !== null) {
+      return $this->invalid('title', $error);
+    }
+
+    $create = !$card->exists;
+    if ($create) {
+      $last = Card::where('board_id', $card->board_id)->where('column_id', $card->column_id)->max('sort_index');
+      // Cards at the smallint limit are ordered by card_id.
+      $card->sort_index = min(self::MAX_CARD_SORT_INDEX, ($last ?? -1) + 1);
+    }
+
+    $card->title = trim($input['title']);
+    $card->save();
+
+    return new SuccessResponse(['cards' => [$card->refresh()->toArray()]], $create ? 201 : 200);
   }
 
   private function titleError(array $fields, bool $required): ?string

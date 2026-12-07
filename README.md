@@ -60,6 +60,18 @@ bun run --cwd frontend build
 Другой адрес API можно задать через `VITE_API_URL` в `frontend/.env.local`.
 Клиент добавляет `/api` к адресу, если префикс ещё не указан.
 
+## Тестирование
+
+PHPUnit проверяет API карточек через nginx и PHP с подключением к PostgreSQL.
+Тесты создают пользователей, доски и карточки. Запускайте их в отдельном проекте Compose:
+
+```bash
+NGINX_PORT=18080 POSTGRES_PORT=15432 docker compose -p trello-test up -d --wait
+docker compose -p trello-test exec -u www-data php composer install
+docker compose -p trello-test exec php php src/console/migrate.php migrate
+docker compose -p trello-test exec php php vendor/bin/phpunit --do-not-cache-result tests
+```
+
 ## Конфигурация
 
 `APP_ENV` выбирает файл настроек из `app/src/Config/` (`dev` по умолчанию).
