@@ -29,6 +29,7 @@ $router->add('GET', '/api/cards', [$boards, 'cardsAction']);
 $router->add('POST', '/api/create-card', [$boards, 'createCardAction']);
 $router->add('POST', '/api/edit-card', [$boards, 'editCardAction']);
 $router->add('POST', '/api/delete-card', [$boards, 'deleteCardAction']);
+$router->add('POST', '/api/move-card', [$boards, 'moveCardAction']);
 
 $router->add('GET', '/api/health', [new HealthController(), 'index']);
 $demo = new DemoController();

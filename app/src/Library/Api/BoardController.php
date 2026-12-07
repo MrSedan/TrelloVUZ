@@ -102,11 +102,7 @@ final class BoardController extends ControllerAbstract
 
   public function cardsAction(): Response
   {
-    return $this->withBoard($_GET, static function (Board $board): ResponseModel {
-      $cards = Card::where('board_id', $board->board_id)->orderBy('sort_index')->orderBy('card_id')->get();
-
-      return new SuccessResponse(['cards' => $cards->toArray()]);
-    }, write: false);
+    return $this->withBoard($_GET, fn (Board $board) => $this->boardCards($board->board_id), write: false);
   }
 
   public function createCardAction(): Response
@@ -131,6 +127,37 @@ final class BoardController extends ControllerAbstract
       $card->delete();
 
       return new SuccessResponse();
+    });
+  }
+
+  public function moveCardAction(): Response
+  {
+    $input = $this->input();
+
+    return $this->withBoard($input, function (Board $board) use ($input): ResponseModel {
+      $cardId = $this->integer($input['card_id'] ?? null);
+      if ($cardId === null) {
+        return $this->invalid('card_id', 'invalid_integer');
+      }
+      $columnId = $this->integer($input['target_column_id'] ?? null);
+      if ($columnId === null) {
+        return $this->invalid('target_column_id', 'invalid_integer');
+      }
+      $before = $input['before_card_id'] ?? null;
+      $beforeId = $this->integer($before);
+      if ($before !== null && $beforeId === null) {
+        return $this->invalid('before_card_id', 'invalid_integer');
+      }
+
+      $card = Card::where('board_id', $board->board_id)->find($cardId);
+      if ($card === null) {
+        return new ErrorResponse('Card not found', 404);
+      }
+      if (!$board->columns()->whereKey($columnId)->exists()) {
+        return new ErrorResponse('Board column not found', 404);
+      }
+
+      return $this->moveCard($card, $columnId, $beforeId);
     });
   }
 
@@ -274,6 +301,14 @@ final class BoardController extends ControllerAbstract
       return $this->invalid('title', $error);
     }
 
+    if (array_key_exists('content', $input)) {
+      $content = $input['content'];
+      if ($content !== null && (!is_string($content) || str_contains($content, "\0"))) {
+        return $this->invalid('content', 'invalid_string');
+      }
+      $card->content = $content;
+    }
+
     $create = !$card->exists;
     if ($create) {
       $last = Card::where('board_id', $card->board_id)->where('column_id', $card->column_id)->max('sort_index');
@@ -285,6 +320,41 @@ final class BoardController extends ControllerAbstract
     $card->save();
 
     return new SuccessResponse(['cards' => [$card->refresh()->toArray()]], $create ? 201 : 200);
+  }
+
+  private function moveCard(Card $card, int $columnId, ?int $beforeId): ResponseModel
+  {
+    $destination = Card::where('board_id', $card->board_id)
+      ->where('column_id', $columnId)->whereKeyNot($card->getKey())
+      ->orderBy('sort_index')->orderBy('card_id')->get();
+    $position = $beforeId === null ? $destination->count() : $destination->search(
+      static fn (Card $candidate): bool => $candidate->card_id === $beforeId,
+    );
+    if ($position === false) {
+      return new ErrorResponse('Destination card not found', 404);
+    }
+
+    $cards = $destination->all();
+    $first = min(0, self::MAX_CARD_SORT_INDEX - count($cards));
+    if ($first < -32768) {
+      return new ErrorResponse('Destination column is full', 409);
+    }
+
+    $card->column_id = $columnId;
+    array_splice($cards, $position, 0, [$card]);
+    foreach ($cards as $index => $item) {
+      $item->sort_index = $first + $index;
+      $item->save();
+    }
+
+    return $this->boardCards($card->board_id);
+  }
+
+  private function boardCards(int $boardId): SuccessResponse
+  {
+    $cards = Card::where('board_id', $boardId)->orderBy('sort_index')->orderBy('card_id')->get();
+
+    return new SuccessResponse(['cards' => $cards->toArray()]);
   }
 
   private function titleError(array $fields, bool $required): ?string
