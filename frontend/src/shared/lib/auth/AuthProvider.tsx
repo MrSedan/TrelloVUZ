@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
-import type { User } from '../../types'
+import type { User } from '../../api'
 import {
   getCurrentUser,
   login as apiLogin,
   logout as apiLogout,
   register as apiRegister,
-} from '../api'
+} from '../../api'
 import { AuthContext } from './auth-context'
 import type { AuthContextValue } from './auth-context'
 

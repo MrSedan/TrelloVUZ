@@ -1,5 +1,5 @@
 import '@flaticon/flaticon-uicons/css/regular/rounded.css'
-import { cn } from '../../shared/lib/cn'
+import { cn } from '../../../shared/lib/cn'
 
 const icons = { create: 'fi-rr-plus', edit: 'fi-rr-pencil', delete: 'fi-rr-trash' }
 

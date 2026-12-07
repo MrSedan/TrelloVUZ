@@ -1,7 +1,7 @@
 import { useId, useLayoutEffect, useRef, useState } from 'react'
 import type { ComponentPropsWithoutRef, ReactNode, SubmitEvent } from 'react'
-import { ApiError, formatParameterErrors, formatRequestError } from '../../shared/lib/api'
-import { Alert, Button } from '../../shared/ui'
+import { ApiError, formatParameterErrors, formatRequestError } from '../../../shared/api'
+import { Alert, Button } from '../../../shared/ui'
 
 type BoardDialogProps = {
   title: string

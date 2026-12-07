@@ -1,5 +1,5 @@
 import { createContext } from 'react'
-import type { User } from '../../types'
+import type { User } from '../../api'
 
 export type AuthContextValue = {
   /** Текущий пользователь или null, если гость. */

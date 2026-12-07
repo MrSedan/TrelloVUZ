@@ -6,9 +6,9 @@ import {
   deleteBoardColumnAction,
   editBoardColumnAction,
   newOrdinalPositionsAction,
-} from '../../shared/lib/api'
-import type { BoardColumn } from '../../shared/lib/api'
-import { Alert, Button } from '../../shared/ui'
+} from '../../../shared/api'
+import type { BoardColumn } from '../../../shared/api'
+import { Alert, Button } from '../../../shared/ui'
 import { BoardActionButton } from './BoardActionButton'
 import { BoardDialog, BoardTextField } from './BoardDialog'
 

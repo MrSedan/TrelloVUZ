@@ -1,5 +1,5 @@
-import type { User } from '../../types'
 import { request } from './api'
+import type { User } from './user'
 
 /**
  * Текущий пользователь из PHP-сессии.

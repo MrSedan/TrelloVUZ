@@ -5,10 +5,10 @@ import {
   createBoardAction,
   deleteBoardAction,
   editBoardAction,
-} from '../../shared/lib/api'
-import type { Board } from '../../shared/lib/api'
-import { cn } from '../../shared/lib/cn'
-import { Alert, Button } from '../../shared/ui'
+} from '../../../shared/api'
+import type { Board } from '../../../shared/api'
+import { cn } from '../../../shared/lib/cn'
+import { Alert, Button } from '../../../shared/ui'
 import { BoardActionButton } from './BoardActionButton'
 import { BoardColumns } from './BoardColumns'
 import { BoardDialog, BoardTextField } from './BoardDialog'

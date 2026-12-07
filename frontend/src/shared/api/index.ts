@@ -15,3 +15,4 @@ export {
 } from './boards'
 export type { Board, BoardColumn, BoardFields, BoardColumnFields } from './boards'
 export type { ApiEnvelope, ApiFailure, ApiSuccess } from './types'
+export type { User } from './user'

@@ -1,7 +1,7 @@
 import { Link } from 'react-router'
-import type { User } from '../../shared/types'
-import { Alert, Button, Input } from '../../shared/ui'
-import { useLoginForm } from './useLoginForm'
+import type { User } from '../../../shared/api'
+import { Alert, Button, Input } from '../../../shared/ui'
+import { useLoginForm } from '../model/useLoginForm'
 
 type LoginFormProps = {
   onSuccess: (user: User) => void

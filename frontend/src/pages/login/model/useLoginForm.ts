@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import type { SubmitEvent } from 'react'
-import { ApiError, formatParameterErrors, formatRequestError } from '../../shared/lib/api'
-import { useAuth } from '../../shared/lib/auth'
-import type { User } from '../../shared/types'
+import { ApiError, formatParameterErrors, formatRequestError } from '../../../shared/api'
+import { useAuth } from '../../../shared/lib/auth'
+import type { User } from '../../../shared/api'
 
 type LoginFormValues = {
   email: string

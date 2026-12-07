@@ -1,6 +1,6 @@
 import { Navigate, useNavigate } from 'react-router'
-import { RegisterForm } from '../../features/register'
-import { useAuth } from '../../shared/lib/auth'
+import { useAuth } from '../../../shared/lib/auth'
+import { RegisterForm } from './RegisterForm'
 
 export function RegisterPage() {
   const { user } = useAuth()

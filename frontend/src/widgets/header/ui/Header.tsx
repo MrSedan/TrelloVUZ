@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
-import { useAuth } from '../../shared/lib/auth'
-import { Button } from '../../shared/ui'
+import { useAuth } from '../../../shared/lib/auth'
+import { Button } from '../../../shared/ui'
 
 export function Header() {
   const { user, logout } = useAuth()
