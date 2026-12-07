@@ -30,6 +30,9 @@ $router->add('POST', '/api/create-card', [$boards, 'createCardAction']);
 $router->add('POST', '/api/edit-card', [$boards, 'editCardAction']);
 $router->add('POST', '/api/delete-card', [$boards, 'deleteCardAction']);
 $router->add('POST', '/api/move-card', [$boards, 'moveCardAction']);
+$router->add('POST', '/api/order-column-cards', [$boards, 'moveCardAction']);
+$router->add('POST', '/api/frontend/move-board-column-left', static fn () => $boards->moveBoardColumnAction(-1));
+$router->add('POST', '/api/frontend/move-board-column-right', static fn () => $boards->moveBoardColumnAction(1));
 
 $router->add('GET', '/api/health', [new HealthController(), 'index']);
 $demo = new DemoController();

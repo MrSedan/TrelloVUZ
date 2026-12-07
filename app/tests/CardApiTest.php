@@ -116,6 +116,34 @@ final class CardApiTest extends TestCase
     self::assertSame([$source['column_id'], $source['column_id']], array_column($cards, 'column_id'));
   }
 
+  public function testLectureRoutesOrderCardsAndSwapAdjacentColumns(): void
+  {
+    $owner = $this->register();
+    $left = $this->createColumn($owner);
+    $right = $this->addColumn($owner, $left['board_id'], 10);
+    $card = $this->request('/create-card', 201, $left + ['title' => 'Move me'], $owner)['cards'][0];
+
+    $moved = $this->request('/frontend/move-board-column-right', 200, $left, $owner)['board_columns'];
+    $stale = $this->request('/frontend/move-board-column-right', 200, $left, $owner)['board_columns'];
+    self::assertSame($moved, $stale);
+    $list = '/board-columns?board_id=' . $left['board_id'];
+    $columns = $this->request($list, 200, cookie: $owner)['board_columns'];
+    self::assertSame($moved, $columns);
+    self::assertSame([$right['column_id'], $left['column_id']], array_column($columns, 'column_id'));
+    self::assertSame([0, 10], array_column($columns, 'ordinal_position'));
+
+    $this->request('/frontend/move-board-column-left', 200, $left, $owner);
+    $columns = $this->request($list, 200, cookie: $owner)['board_columns'];
+    self::assertSame([$left['column_id'], $right['column_id']], array_column($columns, 'column_id'));
+
+    $cards = $this->request('/order-column-cards', 200, [
+      'board_id' => $left['board_id'],
+      'card_id' => $card['card_id'],
+      'target_column_id' => $right['column_id'],
+    ], $owner)['cards'];
+    self::assertSame($right['column_id'], $cards[0]['column_id']);
+  }
+
   public function testCardsAreScopedToTheBoardOwnerAndColumn(): void
   {
     $owner = $this->register();

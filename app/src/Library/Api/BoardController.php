@@ -67,11 +67,7 @@ final class BoardController extends ControllerAbstract
 
   public function boardColumnsAction(): Response
   {
-    return $this->withBoard($_GET, static function (Board $board): ResponseModel {
-      $columns = $board->columns()->orderBy('ordinal_position')->orderBy('column_id')->get();
-
-      return new SuccessResponse(['board_columns' => $columns->toArray()]);
-    }, write: false);
+    return $this->withBoard($_GET, fn (Board $board) => $this->boardColumns($board->board_id), write: false);
   }
 
   public function createBoardColumnAction(): Response
@@ -158,6 +154,25 @@ final class BoardController extends ControllerAbstract
       }
 
       return $this->moveCard($card, $columnId, $beforeId);
+    });
+  }
+
+  public function moveBoardColumnAction(int $direction): Response
+  {
+    return $this->withColumn($this->input(), function (BoardColumn $column) use ($direction): ResponseModel {
+      $columns = BoardColumn::where('board_id', $column->board_id)
+        ->orderBy('ordinal_position')->orderBy('column_id')->get();
+      $position = $columns->search(
+        static fn (BoardColumn $item): bool => $item->column_id === $column->column_id,
+      );
+      $neighbor = $columns->get($position + $direction);
+      if ($neighbor !== null) {
+        $originalPosition = $column->ordinal_position;
+        $column->update(['ordinal_position' => $neighbor->ordinal_position]);
+        $neighbor->update(['ordinal_position' => $originalPosition]);
+      }
+
+      return $this->boardColumns($column->board_id);
     });
   }
 
@@ -348,6 +363,13 @@ final class BoardController extends ControllerAbstract
     }
 
     return $this->boardCards($card->board_id);
+  }
+
+  private function boardColumns(int $boardId): SuccessResponse
+  {
+    $columns = BoardColumn::where('board_id', $boardId)->orderBy('ordinal_position')->orderBy('column_id')->get();
+
+    return new SuccessResponse(['board_columns' => $columns->toArray()]);
   }
 
   private function boardCards(int $boardId): SuccessResponse
