@@ -1,53 +1,5 @@
-import { request } from './api'
-
-export type Board = {
-  board_id: number
-  owner_user_id: number
-  title: string
-  created_datetime: string
-  updated_datetime: string | null
-}
-
-export type BoardColumn = {
-  column_id: number
-  board_id: number
-  title: string
-  ordinal_position: number
-  color: string | null
-}
-
-export type BoardFields = Pick<Board, 'title'>
-export type BoardColumnFields = Pick<BoardColumn, 'title' | 'ordinal_position'> &
-  Partial<Pick<BoardColumn, 'color'>>
-
-export async function boardsAction(): Promise<Board[]> {
-  const { boards } = await request<{ boards: Board[] }>('/boards')
-  return boards
-}
-
-export async function createBoardAction(fields: BoardFields): Promise<[Board]> {
-  const { boards } = await request<{ boards: [Board] }>('/create-board', {
-    method: 'POST',
-    body: fields,
-  })
-  return boards
-}
-
-export async function editBoardAction(
-  boardId: number,
-  fields: Partial<BoardFields>,
-): Promise<[Board]> {
-  const { boards } = await request<{ boards: [Board] }>('/edit-board', {
-    method: 'POST',
-    body: { ...fields, board_id: boardId },
-  })
-  return boards
-}
-
-export async function deleteBoardAction(boardId: number): Promise<[]> {
-  await request('/delete-board', { method: 'POST', body: { board_id: boardId } })
-  return []
-}
+import { request } from '../../shared/api'
+import type { BoardColumn, BoardColumnFields, ColumnDirection } from './model/types'
 
 export async function boardColumnsAction(boardId: number): Promise<BoardColumn[]> {
   const query = new URLSearchParams({ board_id: String(boardId) })
@@ -100,4 +52,18 @@ export async function newOrdinalPositionsAction(
     body: { board_id: boardId, ordinal_positions: ordinalPositions },
   })
   return []
+}
+
+export async function moveBoardColumn(
+  boardId: number,
+  columnId: number,
+  direction: ColumnDirection,
+) {
+  const path =
+    direction === -1 ? '/frontend/move-board-column-left' : '/frontend/move-board-column-right'
+  const { board_columns } = await request<{ board_columns: BoardColumn[] }>(path, {
+    method: 'POST',
+    body: { board_id: boardId, column_id: columnId },
+  })
+  return board_columns
 }

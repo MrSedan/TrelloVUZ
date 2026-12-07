@@ -1,4 +1,5 @@
 import { Route, Routes } from 'react-router'
+import { BoardView } from '../pages/board'
 import { LoginPage } from '../pages/login'
 import { MainPage } from '../pages/main'
 import { NotFoundPage } from '../pages/not-found'
@@ -14,7 +15,14 @@ export function App() {
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8">
         <Routes>
           <Route element={<RequireAuth />}>
-            <Route index element={<MainPage />} />
+            <Route
+              index
+              element={
+                <MainPage
+                  renderBoard={(board) => <BoardView key={board.board_id} board={board} />}
+                />
+              }
+            />
           </Route>
 
           <Route path="auth" element={<LoginPage />} />

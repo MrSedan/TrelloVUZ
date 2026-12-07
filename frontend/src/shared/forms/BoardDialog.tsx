@@ -1,14 +1,15 @@
-import { useId, useLayoutEffect, useRef, useState } from 'react'
-import type { ComponentPropsWithoutRef, ReactNode, SubmitEvent } from 'react'
-import { ApiError, formatParameterErrors, formatRequestError } from '../../../shared/api'
-import { Alert, Button } from '../../../shared/ui'
+import { useId, useLayoutEffect, useRef } from 'react'
+import type { ComponentPropsWithoutRef, ReactNode } from 'react'
+import { Alert, Button } from '../ui'
+import { useBoardForm } from './useBoardForm'
 
 type BoardDialogProps = {
   title: string
   submitLabel: string
   destructive?: boolean
   onClose: () => void
-  onSubmit: (data: FormData) => Promise<string | void>
+  onSubmit: (data: FormData) => Promise<void>
+  validate?: (data: FormData) => string | undefined
   children: ReactNode
 }
 
@@ -18,12 +19,13 @@ export function BoardDialog({
   destructive = false,
   onClose,
   onSubmit,
+  validate,
   children,
 }: BoardDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const titleId = useId()
-  const [error, setError] = useState('')
-  const [isSubmitting, setIsSubmitting] = useState(false)
+  const errorRef = useRef<HTMLDivElement>(null)
+  const { error, isSubmitting, submit } = useBoardForm({ onClose, onSubmit, validate })
 
   useLayoutEffect(() => {
     const dialog = dialogRef.current
@@ -31,28 +33,9 @@ export function BoardDialog({
     return () => dialog?.close()
   }, [])
 
-  async function submit(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault()
-    if (isSubmitting) return
-
-    const data = new FormData(event.currentTarget)
-    setError('')
-    setIsSubmitting(true)
-    try {
-      const message = await onSubmit(data)
-      if (message) setError(message)
-      else onClose()
-    } catch (error) {
-      if (error instanceof ApiError) {
-        const errors = Object.values(formatParameterErrors(error.parameterErrors))
-        setError(errors.length ? errors.join('. ') : formatRequestError(error))
-      } else {
-        setError('Не удалось выполнить запрос. Попробуйте ещё раз')
-      }
-    } finally {
-      setIsSubmitting(false)
-    }
-  }
+  useLayoutEffect(() => {
+    if (error) errorRef.current?.focus()
+  }, [error])
 
   return (
     <dialog
@@ -67,8 +50,17 @@ export function BoardDialog({
       <h2 id={titleId} className="mb-5 text-xl font-semibold">
         {title}
       </h2>
-      <form onSubmit={submit} aria-busy={isSubmitting} className="flex flex-col gap-4">
-        <Alert message={error} />
+      <form
+        onSubmit={submit}
+        aria-labelledby={titleId}
+        aria-busy={isSubmitting}
+        className="flex flex-col gap-4"
+      >
+        {error && (
+          <div ref={errorRef} tabIndex={-1}>
+            <Alert message={error} />
+          </div>
+        )}
         <fieldset disabled={isSubmitting} className="flex min-w-0 flex-col gap-4">
           <legend className="sr-only">{title}</legend>
           {children}

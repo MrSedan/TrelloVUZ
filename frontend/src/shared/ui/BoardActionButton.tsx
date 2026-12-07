@@ -1,7 +1,7 @@
-import '@flaticon/flaticon-uicons/css/regular/rounded.css'
-import { cn } from '../../../shared/lib/cn'
+import { Pencil, Plus, Trash2 } from 'lucide-react'
+import { cn } from '../lib/cn'
 
-const icons = { create: 'fi-rr-plus', edit: 'fi-rr-pencil', delete: 'fi-rr-trash' }
+const icons = { create: Plus, edit: Pencil, delete: Trash2 }
 
 type BoardActionButtonProps = {
   action: keyof typeof icons
@@ -11,6 +11,8 @@ type BoardActionButtonProps = {
 }
 
 export function BoardActionButton({ action, label, onClick, disabled }: BoardActionButtonProps) {
+  const Icon = icons[action]
+
   return (
     <button
       type="button"
@@ -23,7 +25,7 @@ export function BoardActionButton({ action, label, onClick, disabled }: BoardAct
         action === 'delete' ? 'hover:bg-red-50' : 'hover:bg-indigo-50',
       )}
     >
-      <i aria-hidden="true" className={cn('fi leading-none', icons[action])} />
+      <Icon size={14} aria-hidden />
     </button>
   )
 }
