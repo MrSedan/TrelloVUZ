@@ -60,6 +60,26 @@ bun run --cwd frontend build
 Другой адрес API можно задать через `VITE_API_URL` в `frontend/.env.local`.
 Клиент добавляет `/api` к адресу, если префикс ещё не указан.
 
+## Управление состоянием
+
+Zustand хранит список досок и данные открытых досок в `frontend/src/entities/*/model/store.ts`.
+Хуки `useBoards`, `useBoardColumns` и `useBoardCards` загружают данные и подписываются
+на нужную часть состояния. Хуки в `frontend/src/features/*/model/` связывают действия
+интерфейса со сторами. Например, удаление доски очищает её колонки и карточки после
+ответа сервера. Создание и перемещение карточки обновляют интерфейс сразу и откатывают
+изменения при ошибке. При выходе из аккаунта сторы очищаются.
+
+```typescript
+import { useBoardStore } from './entities/board'
+
+function BoardCount() {
+  const count = useBoardStore((state) => state.boards?.length ?? 0)
+  return <span>{count}</span>
+}
+```
+
+В режиме разработки стор `board-store` доступен в расширении Redux DevTools.
+
 ## Тестирование
 
 PHPUnit проверяет API карточек через nginx и PHP с подключением к PostgreSQL.
