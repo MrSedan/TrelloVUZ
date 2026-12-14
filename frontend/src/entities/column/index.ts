@@ -1,6 +1,7 @@
 export { editBoardColumnAction } from './api'
 export type { BoardColumn, BoardColumnFields, ColumnDirection } from './model/types'
 export { useBoardColumns } from './model/useBoardColumns'
+export { useColumnStore } from './model/store'
 export { toColumnPayload, validateColumnForm } from './model/validation'
 export { ColumnFormFields } from './ui/ColumnFormFields'
 export { ColumnItem } from './ui/ColumnItem'

@@ -1,4 +1,8 @@
+import { useLayoutEffect } from 'react'
 import { Navigate, Outlet } from 'react-router'
+import { useBoardStore } from '../entities/board'
+import { useCardStore } from '../entities/card'
+import { useColumnStore } from '../entities/column'
 import { useAuth } from '../shared/lib/auth'
 
 /**
@@ -14,6 +18,19 @@ export function RequireAuth() {
   if (!user) {
     return <Navigate to="/login" replace />
   }
+
+  return <AuthenticatedOutlet key={user.id} />
+}
+
+function AuthenticatedOutlet() {
+  useLayoutEffect(
+    () => () => {
+      useBoardStore.getState().reset()
+      useColumnStore.getState().reset()
+      useCardStore.getState().reset()
+    },
+    [],
+  )
 
   return <Outlet />
 }

@@ -1,44 +1,23 @@
-import { useEffect, useState } from 'react'
-import { boardsAction } from '../api'
+import { useEffect } from 'react'
+import { useShallow } from 'zustand/react/shallow'
+import { useBoardStore } from './store'
 import type { Board } from './types'
 
 export function useBoards() {
-  const [boards, setBoards] = useState<Board[] | null>(null)
-  const [loadError, setLoadError] = useState(false)
-  const [attempt, setAttempt] = useState(0)
+  const { boards, loadError, session, load } = useBoardStore(
+    useShallow(({ boards, loadError, session, load }) => ({ boards, loadError, session, load })),
+  )
 
   useEffect(() => {
-    let active = true
-    boardsAction().then(
-      (items) => {
-        if (active) setBoards(items)
-      },
-      () => {
-        if (active) setLoadError(true)
-      },
-    )
-    return () => {
-      active = false
-    }
-  }, [attempt])
-
-  function reload() {
-    setLoadError(false)
-    setAttempt((value) => value + 1)
-  }
+    if (!useBoardStore.getState().boards) void load()
+  }, [load])
 
   function upsertBoard(board: Board) {
-    setBoards((items) => {
-      if (!items?.some((item) => item.board_id === board.board_id)) {
-        return [...(items ?? []), board]
-      }
-      return items.map((item) => (item.board_id === board.board_id ? board : item))
-    })
+    const state = useBoardStore.getState()
+    if (state.session !== session) return false
+    state.upsertBoard(board)
+    return true
   }
 
-  function removeBoard(boardId: number) {
-    setBoards((items) => items?.filter((item) => item.board_id !== boardId) ?? [])
-  }
-
-  return { boards, loadError, reload, upsertBoard, removeBoard }
+  return { boards, loadError, reload: load, upsertBoard }
 }

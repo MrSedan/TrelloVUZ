@@ -7,7 +7,7 @@ import { useBoardCards } from '../../../entities/card'
 import type { Card } from '../../../entities/card'
 import { ColumnItem, useBoardColumns } from '../../../entities/column'
 import type { BoardColumn } from '../../../entities/column'
-import { CreateCardDialog } from '../../../features/create-card'
+import { CreateCardDialog, useCreateCard } from '../../../features/create-card'
 import { DeleteCardDialog } from '../../../features/delete-card'
 import { EditCardDialog } from '../../../features/edit-card'
 import { EditColumnDialog } from '../../../features/edit-column'
@@ -30,6 +30,7 @@ export function BoardView({ board }: { board: Board }) {
     loadError: columnLoadError,
     reorderError,
     isReordering,
+    isSaving: isSavingColumn,
     reload: reloadColumns,
     createColumn,
     updateColumn,
@@ -42,17 +43,17 @@ export function BoardView({ board }: { board: Board }) {
     moveError,
     isSaving,
     reload: reloadCards,
-    createCard,
     updateCard,
     removeCard,
     removeColumnCards,
     moveCard,
   } = useBoardCards(board.board_id)
+  const createCard = useCreateCard(board.board_id)
   const [dialog, setDialog] = useState<BoardDialogTarget | null>(null)
   const [cardStatus, setCardStatus] = useState('')
   const focusColumnId = useRef<number | null>(null)
   const focusCardId = useRef<string | null>(null)
-  const busy = isSaving || isReordering
+  const busy = isSaving || isReordering || isSavingColumn
   const onClose = () => setDialog(null)
 
   useLayoutEffect(() => {
@@ -241,8 +242,7 @@ export function BoardView({ board }: { board: Board }) {
           column={dialog.column}
           onClose={onClose}
           onDelete={async (columnId) => {
-            await deleteColumn(columnId)
-            removeColumnCards(columnId)
+            if (await deleteColumn(columnId)) removeColumnCards(columnId)
           }}
         />
       )}

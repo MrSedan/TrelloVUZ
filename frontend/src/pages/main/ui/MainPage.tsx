@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { useSearchParams } from 'react-router'
 import { useBoards } from '../../../entities/board'
 import type { Board } from '../../../entities/board'
+import { useDeleteBoard } from '../../../features/delete-board'
 import { ManageBoardDialog } from '../../../features/manage-board'
 import type { BoardEdit } from '../../../features/manage-board'
 import { Alert, Button } from '../../../shared/ui'
@@ -10,7 +11,8 @@ import { BoardsList } from '../../../widgets/boards-list'
 
 export function MainPage({ renderBoard }: { renderBoard: (board: Board) => ReactNode }) {
   const [searchParams, setSearchParams] = useSearchParams()
-  const { boards, loadError, reload, upsertBoard, removeBoard } = useBoards()
+  const { boards, loadError, reload, upsertBoard } = useBoards()
+  const deleteWithCleanup = useDeleteBoard()
   const [dialog, setDialog] = useState<BoardEdit | null>(null)
   const [searchAtCreate, setSearchAtCreate] = useState('')
 
@@ -19,14 +21,14 @@ export function MainPage({ renderBoard }: { renderBoard: (board: Board) => React
     boardId === null ? boards?.[0] : boards?.find((item) => String(item.board_id) === boardId)
 
   function onCreated(created: Board) {
-    upsertBoard(created)
+    if (!upsertBoard(created)) return
     if (window.location.pathname === '/' && window.location.search === searchAtCreate) {
       setSearchParams({ board_id: String(created.board_id) })
     }
   }
 
-  function onDeleted(deletedId: number) {
-    removeBoard(deletedId)
+  async function onDelete(deletedId: number) {
+    if (!(await deleteWithCleanup(deletedId))) return
     const current = new URLSearchParams(window.location.search)
     if (window.location.pathname === '/' && current.get('board_id') === String(deletedId)) {
       current.delete('board_id')
@@ -76,7 +78,7 @@ export function MainPage({ renderBoard }: { renderBoard: (board: Board) => React
           onClose={() => setDialog(null)}
           onCreated={onCreated}
           onUpdated={upsertBoard}
-          onDeleted={onDeleted}
+          onDelete={onDelete}
         />
       )}
     </div>

@@ -1,4 +1,4 @@
-import { createBoardAction, deleteBoardAction, editBoardAction } from '../../../entities/board'
+import { createBoardAction, editBoardAction } from '../../../entities/board'
 import type { Board } from '../../../entities/board'
 import { BoardDialog, BoardTextField, validateTitle } from '../../../shared/forms'
 
@@ -12,18 +12,17 @@ export function ManageBoardDialog({
   onClose,
   onCreated,
   onUpdated,
-  onDeleted,
+  onDelete,
 }: {
   target: BoardEdit
   onClose: () => void
   onCreated: (board: Board) => void
   onUpdated: (board: Board) => void
-  onDeleted: (boardId: number) => void
+  onDelete: (boardId: number) => Promise<void>
 }) {
   async function saveBoard(data: FormData) {
     if (target.action === 'delete') {
-      await deleteBoardAction(target.board.board_id)
-      onDeleted(target.board.board_id)
+      await onDelete(target.board.board_id)
       return
     }
 
